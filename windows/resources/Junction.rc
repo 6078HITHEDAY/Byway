@@ -1,0 +1,25 @@
+#include <windows.h>
+#include "version.h"
+1 ICON "Junction.ico"
+1 RT_MANIFEST "app.manifest"
+1 VERSIONINFO
+ FILEVERSION JUNCTION_VERSION
+ PRODUCTVERSION JUNCTION_VERSION
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "FileDescription", "Junction"
+   VALUE "FileVersion", JUNCTION_VERSION_TEXT
+   VALUE "ProductName", "Junction"
+   VALUE "ProductVersion", JUNCTION_VERSION_TEXT
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END
