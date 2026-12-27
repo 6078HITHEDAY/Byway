@@ -5,7 +5,7 @@
 
 // Remap registry roots in this process only, including both WOW64 views.
 static void registrationChecks(const wchar_t* self) {
-  auto key = L"Software\\JunctionTest-" + std::to_wstring(GetCurrentProcessId());
+  auto key = L"Software\\BywayTest-" + std::to_wstring(GetCurrentProcessId());
   HKEY root;
   DWORD disposition;
   assert(!RegCreateKeyExW(HKEY_CURRENT_USER,key.c_str(),0,nullptr,REG_OPTION_VOLATILE,
@@ -33,7 +33,7 @@ static void registrationChecks(const wchar_t* self) {
   write(L"Test.URL\\shell\\open\\command",nullptr,L"%SystemRoot%\\System32\\notepad.exe --url %1");
   list = browsers(L"http");
   assert(list.size()==1 && list.front().arguments == std::vector<wstring>({L"--url",L"%1"}));
-  write(associations,L"https",L"Junction.URL");
+  write(associations,L"https",L"Byway.URL");
   assert(browsers(L"https").empty());
   write(open,nullptr,L"C:relative.exe");
   assert(browsers(L"http").empty());
@@ -55,7 +55,7 @@ int wmain(int argc, wchar_t** argv) {
     return 0;
   }
   // Launch this test binary as a browser to check the real Windows argv round trip.
-  wstring eventName = L"Local\\JunctionTest" + std::to_wstring(GetCurrentProcessId());
+  wstring eventName = L"Local\\BywayTest" + std::to_wstring(GetCurrentProcessId());
   HANDLE event = CreateEventW(nullptr,TRUE,FALSE,eventName.c_str());
   wchar_t path[32768];
   GetModuleFileNameW(nullptr,path,32768);
@@ -84,7 +84,7 @@ int wmain(int argc, wchar_t** argv) {
     assert(!list.empty());
     for (auto& item : list) {
       wprintf(L"%ls: %ls\n", scheme, item.name.c_str());
-      assert(_wcsicmp(item.name.c_str(), L"Junction"));
+      assert(_wcsicmp(item.name.c_str(), L"Byway"));
       for (auto& other : list) assert(&other == &item || _wcsicmp(item.exe.c_str(), other.exe.c_str()));
     }
   }

@@ -1,10 +1,10 @@
 #include <windows.h>
 #include "version.h"
-1 ICON "Junction.ico"
+1 ICON "Byway.ico"
 1 RT_MANIFEST "app.manifest"
 1 VERSIONINFO
- FILEVERSION JUNCTION_VERSION
- PRODUCTVERSION JUNCTION_VERSION
+ FILEVERSION BYWAY_VERSION
+ PRODUCTVERSION BYWAY_VERSION
  FILEOS VOS_NT_WINDOWS32
  FILETYPE VFT_APP
 BEGIN
@@ -12,10 +12,10 @@ BEGIN
  BEGIN
   BLOCK "040904B0"
   BEGIN
-   VALUE "FileDescription", "Junction"
-   VALUE "FileVersion", JUNCTION_VERSION_TEXT
-   VALUE "ProductName", "Junction"
-   VALUE "ProductVersion", JUNCTION_VERSION_TEXT
+   VALUE "FileDescription", "Byway"
+   VALUE "FileVersion", BYWAY_VERSION_TEXT
+   VALUE "ProductName", "Byway"
+   VALUE "ProductVersion", BYWAY_VERSION_TEXT
   END
  END
  BLOCK "VarFileInfo"

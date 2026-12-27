@@ -8,15 +8,17 @@
 #include <filesystem>
 #include <string_view>
 
-static constexpr auto preferences = L"Software\\JunctionWin";
-static constexpr auto legacyPreferences = L"Software\\re.sonny.Junction";
+static constexpr auto preferences = L"Software\\Byway";
+static constexpr auto legacyPreferences[] = {L"Software\\JunctionWin", L"Software\\re.sonny.Junction"};
 DWORD setting(const wchar_t* name, DWORD fallback) {
   DWORD value, size = sizeof value;
   if (RegGetValueW(HKEY_CURRENT_USER, preferences, name, RRF_RT_REG_DWORD,
           nullptr, &value, &size) == ERROR_SUCCESS) return value;
-  size = sizeof value;
-  if (RegGetValueW(HKEY_CURRENT_USER, legacyPreferences, name, RRF_RT_REG_DWORD,
-          nullptr, &value, &size) == ERROR_SUCCESS) return value;
+  for (auto legacy : legacyPreferences) {
+    size = sizeof value;
+    if (RegGetValueW(HKEY_CURRENT_USER, legacy, name, RRF_RT_REG_DWORD,
+            nullptr, &value, &size) == ERROR_SUCCESS) return value;
+  }
   return fallback;
 }
 void saveSetting(const wchar_t* name, DWORD value) {
@@ -29,7 +31,7 @@ bool isDefault(const wchar_t* scheme) {
     CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&registration)))) return false;
   LPWSTR id = nullptr;
   bool result = SUCCEEDED(registration->QueryCurrentDefault(scheme, AT_URLPROTOCOL,
-    AL_EFFECTIVE, &id)) && id && !_wcsicmp(id, L"Junction.URL");
+    AL_EFFECTIVE, &id)) && id && !_wcsicmp(id, L"Byway.URL");
   CoTaskMemFree(id);
   registration->Release();
   return result;
@@ -173,7 +175,7 @@ std::vector<Browser> browsers(const wstring& scheme) {
         if (status == ERROR_SUCCESS) {
           auto id = read(associations, L"", scheme.c_str());
           RegCloseKey(associations);
-          if (id.empty() || !_wcsicmp(id.c_str(), L"Junction.URL")) continue;
+          if (id.empty() || !_wcsicmp(id.c_str(), L"Byway.URL")) continue;
           HKEY classes;
           if (!RegOpenKeyExW(HKEY_CLASSES_ROOT, L"", 0, KEY_READ | view, &classes)) {
             auto protocol = readCommand(classes, id);
@@ -188,7 +190,7 @@ std::vector<Browser> browsers(const wstring& scheme) {
         std::filesystem::path path(exe);
         std::error_code error;
         if (!path.is_absolute() || _wcsicmp(PathFindExtensionW(file), L".exe") ||
-          !_wcsicmp(file, L"Junction.exe") || !_wcsicmp(file, L"iexplore.exe") ||
+          (!_wcsicmp(file, L"Byway.exe") || !_wcsicmp(file, L"Junction.exe")) || !_wcsicmp(file, L"iexplore.exe") ||
           !std::filesystem::is_regular_file(path, error) ||
           std::filesystem::equivalent(path, current, error)) continue;
         if (std::any_of(list.begin(), list.end(), [&](const Browser& browser) {
