@@ -130,7 +130,7 @@ class Window {
     if (draw.begin(dc,area,dpi,colors.background)) {
       if (link.empty()) {
         draw.icon(exe,(width-64)/2,23,64);
-        draw.label(L"Junction",2,95,width-4,36,26,colors.text,true);
+        draw.label(L"Byway",2,95,width-4,36,26,colors.text,true);
         draw.label(tr(L"为每个链接选择浏览器",L"Choose a browser for each link"),2,133,width-4,24,15,colors.secondary);
         draw.label(status,2,177,width-4,28,14,colors.text);
       } else {
@@ -144,10 +144,10 @@ class Window {
   }
   void updateStatus() {
     bool http = isDefault(L"http"), https = isDefault(L"https");
-    status = http && https ? tr(L"已设为默认浏览器",L"Junction is your default browser") :
-        http ? tr(L"请将 HTTPS 设为 Junction",L"Set Junction as the HTTPS default") :
-        https ? tr(L"请将 HTTP 设为 Junction",L"Set Junction as the HTTP default") :
-        tr(L"尚未设为默认浏览器",L"Junction is not your default browser");
+    status = http && https ? tr(L"已设为默认浏览器",L"Byway is your default browser") :
+        http ? tr(L"请将 HTTPS 设为 Byway",L"Set Byway as the HTTPS default") :
+        https ? tr(L"请将 HTTP 设为 Byway",L"Set Byway as the HTTP default") :
+        tr(L"尚未设为默认浏览器",L"Byway is not your default browser");
     InvalidateRect(hwnd,nullptr,FALSE);
   }
   wstring address() const {
@@ -230,7 +230,7 @@ class Window {
     layout(workArea());
   }
   void notify(const wchar_t* message) {
-    MessageBoxW(hwnd,message,L"Junction",MB_OK|MB_ICONINFORMATION);
+    MessageBoxW(hwnd,message,L"Byway",MB_OK|MB_ICONINFORMATION);
   }
   void launch(int index, bool keep) {
     if (index<0 || index>=count()) return;
@@ -284,7 +284,7 @@ class Window {
     }
     AppendMenuW(popup,MF_SEPARATOR,0,nullptr);
     AppendMenuW(popup,0,Shortcuts,tr(L"键盘快捷键",L"Keyboard shortcuts"));
-    AppendMenuW(popup,0,About,tr(L"关于 Junction",L"About Junction"));
+    AppendMenuW(popup,0,About,tr(L"关于 Byway",L"About Byway"));
     RECT rect;
     GetWindowRect(control(Menu),&rect);
     int id = TrackPopupMenu(popup,TPM_RETURNCMD|TPM_RIGHTBUTTON|(edit ? TPM_BOTTOMALIGN : 0),
@@ -325,8 +325,8 @@ class Window {
         L"1–9   Open visible browser\nArrows   Select browser\nEnter / Space   Open\nCtrl+click or middle click   Keep open\nCtrl+L   Edit link\nCtrl+C   Copy link\nF10   Open menu\nEsc   Close"));
       break;
     case About: notify(tr(
-      L"Junction for Windows（非官方移植） " JUNCTION_VERSION_TEXT L"\nGPL-3.0\nhttps://github.com/6078HITHEDAY/Junction_win\n基于 Sonny Piers 的 Junction",
-      L"Junction for Windows (Unofficial) " JUNCTION_VERSION_TEXT L"\nGPL-3.0\nhttps://github.com/6078HITHEDAY/Junction_win\nBased on Junction by Sonny Piers")); break;
+      L"Byway " BYWAY_VERSION_TEXT L"\nGPL-3.0\nhttps://github.com/6078HITHEDAY/Byway",
+      L"Byway " BYWAY_VERSION_TEXT L"\nGPL-3.0\nhttps://github.com/6078HITHEDAY/Byway")); break;
     default: if (id>=First) launch(id-First,GetKeyState(VK_CONTROL)<0);
     }
   }
@@ -454,11 +454,11 @@ public:
     wc.hInstance = instance;
     wc.hIcon = LoadIconW(instance,MAKEINTRESOURCEW(1));
     wc.hCursor = LoadCursorW(nullptr,IDC_ARROW);
-    wc.lpszClassName = L"JunctionPicker";
+    wc.lpszClassName = L"BywayPicker";
     if (!RegisterClassW(&wc)) return 1;
     POINT cursor;
     GetCursorPos(&cursor);
-    if (!CreateWindowExW(WS_EX_APPWINDOW,wc.lpszClassName,L"Junction",WS_POPUP|WS_CLIPCHILDREN|WS_SYSMENU,
+    if (!CreateWindowExW(WS_EX_APPWINDOW,wc.lpszClassName,L"Byway",WS_POPUP|WS_CLIPCHILDREN|WS_SYSMENU,
               cursor.x,cursor.y,1,1,nullptr,nullptr,instance,this)) return 1;
     dpi = GetDpiForWindow(hwnd);
     if (theme != Light && theme != Dark) theme = 0;
@@ -488,7 +488,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR,int) {
   wstring link = argc==2 ? argv[1] : L"";
   LocalFree(argv);
   if (argc>2 || (argc==2 && schemeOf(link).empty())) {
-    MessageBoxW(nullptr,tr(L"请提供一个有效的 HTTP 或 HTTPS 链接。",L"Provide one valid HTTP or HTTPS link."),L"Junction",MB_ICONERROR);
+    MessageBoxW(nullptr,tr(L"请提供一个有效的 HTTP 或 HTTPS 链接。",L"Provide one valid HTTP or HTTPS link."),L"Byway",MB_ICONERROR);
     return 1;
   }
   if (FAILED(CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED))) return 1;

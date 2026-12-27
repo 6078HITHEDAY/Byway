@@ -1,55 +1,55 @@
-#define Client "Software\Clients\StartMenuInternet\Junction"
+#define Client "Software\Clients\StartMenuInternet\Byway"
 #define Capabilities Client + "\Capabilities"
-#define ProgID "Software\Classes\Junction.URL"
+#define ProgID "Software\Classes\Byway.URL"
 
 [Setup]
-AppId=io.github.6078hitheday.JunctionWin
-AppName=Junction
-AppVersion={#GetFileVersion("publish\win32\Junction.exe")}
+AppId={{1a1ee292-b9c6-43dd-b900-e741d10cdf12}
+AppName=Byway
+AppVersion={#GetFileVersion("publish\win32\Byway.exe")}
 AppPublisher=6078HITHEDAY
-AppPublisherURL=https://github.com/6078HITHEDAY/Junction_win
-AppSupportURL=https://github.com/6078HITHEDAY/Junction_win/issues
-AppUpdatesURL=https://github.com/6078HITHEDAY/Junction_win/releases
-DefaultDirName={localappdata}\Programs\Junction
+AppPublisherURL=https://github.com/6078HITHEDAY/Byway
+AppSupportURL=https://github.com/6078HITHEDAY/Byway/issues
+AppUpdatesURL=https://github.com/6078HITHEDAY/Byway/releases
+DefaultDirName={localappdata}\Programs\Byway
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19045
 ChangesAssociations=yes
 WizardStyle=modern
-SetupIconFile=resources\Junction.ico
-UninstallDisplayIcon={app}\Junction.exe
-OutputBaseFilename=Junction-Setup-x64
+SetupIconFile=resources\Byway.ico
+UninstallDisplayIcon={app}\Byway.exe
+OutputBaseFilename=Byway-Setup-x64
 Compression=lzma2
 SolidCompression=yes
 
 [Files]
-Source: "publish\win32\Junction.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "publish\win32\Byway.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\COPYING"; DestDir: "{app}"
 
 [Icons]
-Name: "{userprograms}\Junction"; Filename: "{app}\Junction.exe"
+Name: "{userprograms}\Byway"; Filename: "{app}\Byway.exe"
 
 [Registry]
-Root: HKCU; Subkey: "Software\JunctionWin"; Flags: uninsdeletekeyifempty
-Root: HKCU; Subkey: "Software\JunctionWin"; ValueType: none; ValueName: "Theme"; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\JunctionWin"; ValueType: none; ValueName: "Names"; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "{#ProgID}"; ValueType: string; ValueData: "Junction URL"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Byway"; Flags: uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\Byway"; ValueType: none; ValueName: "Theme"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Byway"; ValueType: none; ValueName: "Names"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "{#ProgID}"; ValueType: string; ValueData: "Byway URL"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "{#ProgID}"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
-Root: HKCU; Subkey: "{#ProgID}\DefaultIcon"; ValueType: string; ValueData: """{app}\Junction.exe"",0"
-Root: HKCU; Subkey: "{#ProgID}\shell\open\command"; ValueType: string; ValueData: """{app}\Junction.exe"" ""%1"""
-Root: HKCU; Subkey: "{#Client}"; ValueType: string; ValueData: "Junction"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "{#Client}\DefaultIcon"; ValueType: string; ValueData: """{app}\Junction.exe"",0"
-Root: HKCU; Subkey: "{#Client}\shell\open\command"; ValueType: string; ValueData: """{app}\Junction.exe"""
-Root: HKCU; Subkey: "{#Capabilities}"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Junction"
+Root: HKCU; Subkey: "{#ProgID}\DefaultIcon"; ValueType: string; ValueData: """{app}\Byway.exe"",0"
+Root: HKCU; Subkey: "{#ProgID}\shell\open\command"; ValueType: string; ValueData: """{app}\Byway.exe"" ""%1"""
+Root: HKCU; Subkey: "{#Client}"; ValueType: string; ValueData: "Byway"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "{#Client}\DefaultIcon"; ValueType: string; ValueData: """{app}\Byway.exe"",0"
+Root: HKCU; Subkey: "{#Client}\shell\open\command"; ValueType: string; ValueData: """{app}\Byway.exe"""
+Root: HKCU; Subkey: "{#Capabilities}"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Byway"
 Root: HKCU; Subkey: "{#Capabilities}"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Choose a browser for each link."
-Root: HKCU; Subkey: "{#Capabilities}"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: """{app}\Junction.exe"",0"
-Root: HKCU; Subkey: "{#Capabilities}\URLAssociations"; ValueType: string; ValueName: "http"; ValueData: "Junction.URL"
-Root: HKCU; Subkey: "{#Capabilities}\URLAssociations"; ValueType: string; ValueName: "https"; ValueData: "Junction.URL"
-Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "Junction"; ValueData: "{#Capabilities}"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "{#Capabilities}"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: """{app}\Byway.exe"",0"
+Root: HKCU; Subkey: "{#Capabilities}\URLAssociations"; ValueType: string; ValueName: "http"; ValueData: "Byway.URL"
+Root: HKCU; Subkey: "{#Capabilities}\URLAssociations"; ValueType: string; ValueName: "https"; ValueData: "Byway.URL"
+Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "Byway"; ValueData: "{#Capabilities}"; Flags: uninsdeletevalue
 
 [Run]
-Filename: "{app}\Junction.exe"; Description: "Open Junction to configure default apps"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Byway.exe"; Description: "Open Byway to configure default apps"; Flags: nowait postinstall skipifsilent
 
 [Code]
 // Only match existing file names against the old .NET dependency manifest.
