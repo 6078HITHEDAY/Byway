@@ -85,3 +85,7 @@ Licensed under [GPLv3](COPYING).
 - **Byway:** © 2026 [6078HITHEDAY](https://github.com/6078HITHEDAY)
 - **Inspiration:** Inspired by Sonny Piers's [Junction](https://github.com/sonnyp/Junction) (© 2021-2024)
 - **Icon:** Original artwork for Byway
+
+## 友情链接
+
+- [LINUX DO](https://linux.do)
