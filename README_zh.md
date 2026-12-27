@@ -85,3 +85,9 @@
 - **Byway**：© 2026 [6078HITHEDAY](https://github.com/6078HITHEDAY)
 - **灵感来源**：灵感源自 Sonny Piers 的 [Junction](https://github.com/sonnyp/Junction)（© 2021-2024）
 - **图标**：Byway 原创图标
+
+
+
+## 友情链接
+
+- [LINUX DO](https://linux.do)

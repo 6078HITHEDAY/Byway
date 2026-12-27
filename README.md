@@ -86,6 +86,6 @@ Licensed under [GPLv3](COPYING).
 - **Inspiration:** Inspired by Sonny Piers's [Junction](https://github.com/sonnyp/Junction) (© 2021-2024)
 - **Icon:** Original artwork for Byway
 
-## 友情链接
+## Links
 
 - [LINUX DO](https://linux.do)
