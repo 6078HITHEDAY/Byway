@@ -9,7 +9,7 @@
 #include <string_view>
 
 static constexpr auto preferences = L"Software\\Byway";
-static constexpr auto legacyPreferences[] = {L"Software\\JunctionWin", L"Software\\re.sonny.Junction"};
+static constexpr const wchar_t* legacyPreferences[] = {L"Software\\JunctionWin", L"Software\\re.sonny.Junction"};
 DWORD setting(const wchar_t* name, DWORD fallback) {
   DWORD value, size = sizeof value;
   if (RegGetValueW(HKEY_CURRENT_USER, preferences, name, RRF_RT_REG_DWORD,
