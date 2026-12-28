@@ -99,17 +99,19 @@ wstring Browser::command(const wstring& link) const {
   return result;
 }
 
-bool Browser::launch(const wstring& link) const {
-  if (schemeOf(link).empty()) return false;
+LaunchResult Browser::launch(const wstring& link) const {
+  if (schemeOf(link).empty()) return LaunchResult::Failed;
   auto line = command(link);
+  // CreateProcessW counts the terminating null in its 32767-character limit.
+  if (line.size() >= 32767) return LaunchResult::TooLong;
   STARTUPINFOW startup{};
   startup.cb = sizeof startup;
   PROCESS_INFORMATION process{};
   if (!CreateProcessW(exe.c_str(), line.data(), nullptr, nullptr, FALSE, 0,
-            nullptr, nullptr, &startup, &process)) return false;
+            nullptr, nullptr, &startup, &process)) return LaunchResult::Failed;
   CloseHandle(process.hThread);
   CloseHandle(process.hProcess);
-  return true;
+  return LaunchResult::Started;
 }
 
 static wstring read(HKEY root, const wstring& key, const wchar_t* name = nullptr) {
@@ -155,6 +157,27 @@ static wstring productName(const wstring& exe) {
   return {};
 }
 
+static std::vector<wstring> clientCommand(HKEY clients, const wstring& client,
+                                          const wstring& scheme, REGSAM view) {
+  auto args = readCommand(clients, client);
+  HKEY associations;
+  auto status = RegOpenKeyExW(clients, (client + L"\\Capabilities\\URLAssociations").c_str(),
+                              0, KEY_QUERY_VALUE | view, &associations);
+  if (status == ERROR_FILE_NOT_FOUND) return args;
+  if (status != ERROR_SUCCESS) return {};
+  auto id = read(associations, L"", scheme.c_str());
+  RegCloseKey(associations);
+  if (id.empty() || !_wcsicmp(id.c_str(), L"Byway.URL")) return {};
+
+  HKEY classes;
+  if (RegOpenKeyExW(HKEY_CLASSES_ROOT, L"", 0, KEY_READ | view, &classes)) return args;
+  auto protocol = readCommand(classes, id);
+  RegCloseKey(classes);
+  // A protocol may supply arguments, but must not redirect a named client to another executable.
+  if (protocol.empty() || (!args.empty() && _wcsicmp(args[0].c_str(), protocol[0].c_str()))) return args;
+  return protocol;
+}
+
 std::vector<Browser> browsers(const wstring& scheme) {
   wchar_t current[32768];
   if (!GetModuleFileNameW(nullptr, current, 32768)) return {};
@@ -167,23 +190,7 @@ std::vector<Browser> browsers(const wstring& scheme) {
       wchar_t key[256];
       for (DWORD i = 0; RegEnumKeyW(clients, i, key, 256) == ERROR_SUCCESS; ++i) {
         wstring client(key);
-        auto args = readCommand(clients, client);
-        HKEY associations;
-        auto status = RegOpenKeyExW(clients, (client + L"\\Capabilities\\URLAssociations").c_str(),
-                      0, KEY_QUERY_VALUE | view, &associations);
-        if (status != ERROR_FILE_NOT_FOUND && status != ERROR_SUCCESS) continue;
-        if (status == ERROR_SUCCESS) {
-          auto id = read(associations, L"", scheme.c_str());
-          RegCloseKey(associations);
-          if (id.empty() || !_wcsicmp(id.c_str(), L"Byway.URL")) continue;
-          HKEY classes;
-          if (!RegOpenKeyExW(HKEY_CLASSES_ROOT, L"", 0, KEY_READ | view, &classes)) {
-            auto protocol = readCommand(classes, id);
-            RegCloseKey(classes);
-            if (!protocol.empty() && (args.empty() || !_wcsicmp(args[0].c_str(), protocol[0].c_str())))
-              args = protocol;
-          }
-        }
+        auto args = clientCommand(clients, client, scheme, view);
         if (args.empty()) continue;
         const auto& exe = args[0];
         auto file = PathFindFileNameW(exe.c_str());

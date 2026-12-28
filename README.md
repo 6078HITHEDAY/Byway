@@ -49,6 +49,8 @@ Only apps that respect the system default browser will invoke Byway. If an app o
 
 **Missing a newly installed browser?** Open the menu in the bottom-left corner of the picker and click **Scan again**. Byway discovers browsers from Windows HTTP and HTTPS registrations. From the same menu you can also toggle **Show browser names** and switch between **Light**, **Dark**, and **System** themes.
 
+If the browser and its protocol handler specify different executables, Byway keeps the browser’s own launch command. Options specific to a separate launcher may not apply.
+
 ### Open a link from PowerShell
 
 Run the following command in the directory containing the portable executable. Wrapping the full URL in single quotes preserves query strings and fragments.

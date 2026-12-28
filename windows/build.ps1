@@ -13,6 +13,8 @@ try {
   if ($LASTEXITCODE) { throw 'Test compilation failed' }
   & ../build/native/tests.exe
   if ($LASTEXITCODE) { throw 'Browser checks failed' }
+  g++ @flags -mwindows Tests/browser.cpp ../build/native/browser.o @libs -o ../build/native/tests-gui.exe
+  if ($LASTEXITCODE) { throw 'GUI test probe compilation failed' }
   g++ @flags -mwindows src/main.cpp src/renderer.cpp ../build/native/browser.o ../build/native/Byway.o @libs -ld2d1 -ldwrite -lwindowscodecs -ldwmapi -lcomctl32 -lgdi32 -lshcore -o publish/win32/Byway.exe
   if ($LASTEXITCODE) { throw 'Client compilation failed' }
   if ($Installer) {

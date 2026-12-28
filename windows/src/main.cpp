@@ -7,6 +7,7 @@
 #include <dwmapi.h>
 #include <shellscalingapi.h>
 #include <shellapi.h>
+#include <shobjidl.h>
 #include <algorithm>
 
 namespace {
@@ -222,12 +223,20 @@ class Window {
     if (auto child = control(First+index)) SetFocus(child);
     else relayout(First+index);
   }
-  void show(const wstring& value) {
+  int show(const wstring& value, wstring selectedExe = {}) {
     link = value;
     scheme = schemeOf(link);
     apps = browsers(scheme);
+    int selected = -1;
+    if (!selectedExe.empty()) {
+      auto match = std::find_if(apps.begin(),apps.end(),[&](const Browser& app) {
+        return !_wcsicmp(app.exe.c_str(),selectedExe.c_str());
+      });
+      if (match != apps.end()) selected = int(match-apps.begin());
+    }
     wheelDelta = topRow = 0;
-    layout(workArea());
+    layout(workArea(),std::max(0,selected));
+    return selected;
   }
   void notify(const wchar_t* message) {
     MessageBoxW(hwnd,message,L"Byway",MB_OK|MB_ICONINFORMATION);
@@ -241,15 +250,22 @@ class Window {
       SetFocus(edit);
       return;
     }
-    Browser browser = apps[index];
     if (protocol != scheme) {
-      auto choices = browsers(protocol);
-      auto match = std::find_if(choices.begin(),choices.end(),[&](const Browser& app){return !_wcsicmp(app.exe.c_str(),browser.exe.c_str());});
-      if (match == choices.end()) { show(url); return; }
-      browser = *match;
+      index = show(url,apps[index].exe);
+      if (index < 0) return;
     }
-    if (!browser.launch(url)) notify(tr(L"无法启动浏览器，请重新扫描。",L"Unable to start browser. Scan again."));
-    else if (!keep) PostMessageW(hwnd,WM_CLOSE,0,0);
+    switch (apps[index].launch(url)) {
+    case LaunchResult::TooLong:
+      notify(tr(L"链接过长，请缩短后重试。",L"Link too long for this browser. Shorten it and try again."));
+      SetFocus(edit);
+      break;
+    case LaunchResult::Failed:
+      notify(tr(L"无法启动浏览器，请重新扫描。",L"Unable to start browser. Scan again."));
+      break;
+    case LaunchResult::Started:
+      if (!keep) PostMessageW(hwnd,WM_CLOSE,0,0);
+      break;
+    }
   }
   void copy() {
     auto value = address();
@@ -492,6 +508,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR,int) {
     return 1;
   }
   if (FAILED(CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED))) return 1;
+  SetCurrentProcessExplicitAppUserModelID(L"6078HITHEDAY.Byway");
   INITCOMMONCONTROLSEX controls{sizeof controls,ICC_WIN95_CLASSES};
   InitCommonControlsEx(&controls);
   int result = Window().run(instance,link);

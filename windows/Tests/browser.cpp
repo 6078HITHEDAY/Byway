@@ -2,6 +2,8 @@
 #undef NDEBUG
 #include <cassert>
 #include <cstdio>
+#include <shellapi.h>
+#include <shlwapi.h>
 
 // Remap registry roots in this process only, including both WOW64 views.
 static void registrationChecks(const wchar_t* self) {
@@ -11,11 +13,19 @@ static void registrationChecks(const wchar_t* self) {
   assert(!RegCreateKeyExW(HKEY_CURRENT_USER,key.c_str(),0,nullptr,REG_OPTION_VOLATILE,
               KEY_ALL_ACCESS,nullptr,&root,&disposition));
   assert(disposition == REG_CREATED_NEW_KEY);
-  for (auto hive : {HKEY_CURRENT_USER,HKEY_LOCAL_MACHINE,HKEY_CLASSES_ROOT})
-    assert(!RegOverridePredefKey(hive,root));
-  auto write = [&](wstring path, const wchar_t* name, wstring value) {
+  auto redirect = [&](HKEY hive, const wchar_t* name) {
     HKEY subkey;
-    assert(!RegCreateKeyExW(root,path.c_str(),0,nullptr,REG_OPTION_VOLATILE,
+    assert(!RegCreateKeyExW(root,name,0,nullptr,REG_OPTION_VOLATILE,
+                KEY_ALL_ACCESS,nullptr,&subkey,nullptr));
+    assert(!RegOverridePredefKey(hive,subkey));
+    return subkey;
+  };
+  auto user = redirect(HKEY_CURRENT_USER,L"User");
+  auto machine = redirect(HKEY_LOCAL_MACHINE,L"Machine");
+  auto classes = redirect(HKEY_CLASSES_ROOT,L"Classes");
+  auto write = [](HKEY hive, const wstring& path, const wchar_t* name, const wstring& value) {
+    HKEY subkey;
+    assert(!RegCreateKeyExW(hive,path.c_str(),0,nullptr,REG_OPTION_VOLATILE,
                 KEY_ALL_ACCESS,nullptr,&subkey,nullptr));
     assert(!RegSetValueExW(subkey,name,0,REG_SZ,reinterpret_cast<const BYTE*>(value.c_str()),
                (value.size()+1)*sizeof(wchar_t)));
@@ -24,23 +34,39 @@ static void registrationChecks(const wchar_t* self) {
   wstring client = L"Software\\Clients\\StartMenuInternet\\Test";
   auto open = client + L"\\shell\\open\\command";
   auto associations = client + L"\\Capabilities\\URLAssociations";
-  write(client,nullptr,L"  @indirect");
-  write(open,nullptr,L"  \"%SystemRoot%\\System32\\notepad.EXE\"  ");
+  write(user,client,nullptr,L"  @indirect");
+  write(user,open,nullptr,L"  \"%SystemRoot%\\System32\\notepad.EXE\"  ");
   auto list = browsers(L"https");
   assert(list.size()==1 && list.front().name != L"Test" && !list.front().name.empty());
-  write(associations,L"http",L"Test.URL");
+  write(user,client,nullptr,L"Byway");
+  list = browsers(L"https");
+  assert(list.size()==1 && list.front().name == L"Byway");
+  write(user,associations,L"http",L"Test.URL");
   assert(browsers(L"https").empty());
-  write(L"Test.URL\\shell\\open\\command",nullptr,L"%SystemRoot%\\System32\\notepad.exe --url %1");
+  write(classes,L"Test.URL\\shell\\open\\command",nullptr,L"%SystemRoot%\\System32\\notepad.exe --url %1");
   list = browsers(L"http");
   assert(list.size()==1 && list.front().arguments == std::vector<wstring>({L"--url",L"%1"}));
-  write(associations,L"https",L"Byway.URL");
+  write(user,associations,L"https",L"Other.URL");
+  write(classes,L"Other.URL\\shell\\open\\command",nullptr,L"\"" + wstring(self) + L"\" --other %1");
+  list = browsers(L"https");
+  assert(list.size()==1 && list.front().arguments.empty());
+  assert(!_wcsicmp(PathFindFileNameW(list.front().exe.c_str()), L"notepad.exe"));
+  write(user,associations,L"https",L"Byway.URL");
   assert(browsers(L"https").empty());
-  write(open,nullptr,L"C:relative.exe");
+  write(user,open,nullptr,L"C:relative.exe");
   assert(browsers(L"http").empty());
-  write(open,nullptr,self);
+  write(user,client,nullptr,L"Other");
+  write(user,open,nullptr,self);
   assert(browsers(L"http").empty());
+  write(machine,open,nullptr,L"%SystemRoot%\\System32\\notepad.exe --machine");
+  list = browsers(L"http");
+  assert(list.size()==1 && list.front().arguments == std::vector<wstring>{L"--machine"});
+  write(user,open,nullptr,L"%SystemRoot%\\System32\\notepad.exe --user");
+  list = browsers(L"http");
+  assert(list.size()==1 && list.front().arguments == std::vector<wstring>({L"--url",L"%1"}));
   for (auto hive : {HKEY_CURRENT_USER,HKEY_LOCAL_MACHINE,HKEY_CLASSES_ROOT})
     assert(!RegOverridePredefKey(hive,nullptr));
+  for (auto subkey : {user,machine,classes}) RegCloseKey(subkey);
   RegCloseKey(root);
   assert(!RegDeleteTreeW(HKEY_CURRENT_USER,key.c_str()));
 }
@@ -61,8 +87,14 @@ int wmain(int argc, wchar_t** argv) {
   GetModuleFileNameW(nullptr,path,32768);
   registrationChecks(path);
   Browser probe{L"Probe", path, {L"--test", eventName, L"%1"}};
-  assert(event && probe.launch(sample) && WaitForSingleObject(event,5000)==WAIT_OBJECT_0);
+  assert(event && probe.launch(sample)==LaunchResult::Started && WaitForSingleObject(event,5000)==WAIT_OBJECT_0);
   CloseHandle(event);
+  Browser missing{L"Missing", L"C:\\Byway Tests\\missing?.exe", {L"--url",L"%1"}};
+  wstring longLink = L"https://example.org/";
+  longLink.append(32766 - missing.command(longLink).size(), L'a');
+  assert(missing.command(longLink).size() == 32766);
+  assert(missing.launch(longLink) == LaunchResult::Failed);
+  assert(missing.launch(longLink + L"a") == LaunchResult::TooLong);
   for (auto invalid : {L"", L"example.org", L"http://", L"file:///C:/test", L"mailto:test",
             L"https://exa mple.com/", L"https://.", L"http://a..b/",
             L"https://a/\n", L"https://a/\"", L"https://a/\t"})
@@ -84,10 +116,19 @@ int wmain(int argc, wchar_t** argv) {
     assert(!list.empty());
     for (auto& item : list) {
       wprintf(L"%ls: %ls\n", scheme, item.name.c_str());
-      assert(_wcsicmp(item.name.c_str(), L"Byway"));
       for (auto& other : list) assert(&other == &item || _wcsicmp(item.exe.c_str(), other.exe.c_str()));
     }
   }
   puts("Browser checks passed");
   return 0;
+}
+
+// GUI-subsystem probe (-mwindows) reuses this source; console tests still enter through wmain.
+int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int) {
+  int argc = 0;
+  auto argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+  if (!argv) return 1;
+  int code = wmain(argc, argv);
+  LocalFree(argv);
+  return code;
 }

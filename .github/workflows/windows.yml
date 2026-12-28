@@ -25,21 +25,32 @@ jobs:
       - name: Check install and upgrade
         run: |
           $dir = "$env:LOCALAPPDATA\Programs\Byway"
-          foreach ($attempt in 1..2) {
-            if ($attempt -eq 2) {
-              New-Item -ItemType Directory "$dir\zh-Hans" | Out-Null
-              Set-Content "$dir\Junction.deps.json" '{"Junction.dll":{},"WindowsBase.dll":{},"createdump.exe":{}}' -Encoding ascii
-              foreach ($file in 'Junction.runtimeconfig.json','Junction.dll','WindowsBase.dll','createdump.exe','zh-Hans\WindowsBase.resources.dll','custom.dll') {
-                Set-Content "$dir\$file" 'fixture'
-              }
+          $junction = "$env:LOCALAPPDATA\Programs\Junction"
+          function Add-LeftoverFiles($folder) {
+            New-Item -ItemType Directory "$folder\zh-Hans" | Out-Null
+            Set-Content "$folder\Junction.deps.json" '{"Junction.dll":{},"WindowsBase.dll":{},"createdump.exe":{}}' -Encoding ascii
+            foreach ($file in 'Junction.runtimeconfig.json','Junction.dll','WindowsBase.dll','createdump.exe','zh-Hans\WindowsBase.resources.dll','custom.dll') {
+              Set-Content "$folder\$file" 'fixture'
             }
+          }
+          function Install-BywayAndAssert($fixtures) {
             $setup = Start-Process windows\Output\Byway-Setup-x64.exe -ArgumentList '/VERYSILENT /NORESTART' -PassThru -Wait
             if ($setup.ExitCode) { throw "Install failed: $($setup.ExitCode)" }
+            foreach ($file in $fixtures) {
+              if ((Get-FileHash $file.Path).Hash -ne $file.Hash) { throw "Changed unrelated file: $($file.Path)" }
+            }
           }
-          foreach ($file in 'Junction.deps.json','Junction.runtimeconfig.json','Junction.dll','WindowsBase.dll','createdump.exe','zh-Hans') {
-            if (Test-Path "$dir\$file") { throw "Stale runtime file: $file" }
-          }
-          if (!(Test-Path "$dir\custom.dll")) { throw 'Unrelated file removed' }
+          Add-LeftoverFiles $junction
+          if (Test-Path $dir) { throw 'Byway directory exists before first install' }
+          Install-BywayAndAssert (Get-ChildItem $junction -File -Recurse | Get-FileHash)
+          $uninstall = Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -PassThru -Wait
+          if ($uninstall.ExitCode) { throw 'Uninstall failed' }
+          Add-LeftoverFiles $dir
+          $fixtures = Get-ChildItem $junction,$dir -File -Recurse | Get-FileHash
+          foreach ($attempt in 1..2) { Install-BywayAndAssert $fixtures }
+          $programs = (New-Object -ComObject Shell.Application).NameSpace([Environment]::GetFolderPath('Programs'))
+          $shortcut = $programs.ParseName('Byway.lnk')
+          if ($shortcut.ExtendedProperty('System.AppUserModel.ID') -ne '6078HITHEDAY.Byway') { throw 'Unexpected shortcut AppUserModelID' }
           $key = Get-ItemPropertyValue HKCU:\Software\RegisteredApplications Byway
           $urls = Get-ItemProperty "HKCU:\$key\URLAssociations"
           if ($urls.http -ne 'Byway.URL' -or $urls.https -ne 'Byway.URL') { throw 'Missing URL associations' }

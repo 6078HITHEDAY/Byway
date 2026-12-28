@@ -4,11 +4,13 @@
 #include <vector>
 
 using std::wstring;
+enum class LaunchResult { Started, TooLong, Failed };
+
 struct Browser {
   wstring name, exe;
   std::vector<wstring> arguments;
   wstring command(const wstring& link) const;
-  bool launch(const wstring& link) const;
+  LaunchResult launch(const wstring& link) const;
 };
 
 wstring schemeOf(const wstring& url);
