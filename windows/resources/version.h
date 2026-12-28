@@ -1,2 +1,2 @@
-#define BYWAY_VERSION 1,2,0,0
-#define BYWAY_VERSION_TEXT "1.2.0"
+#define BYWAY_VERSION 1,2,1,0
+#define BYWAY_VERSION_TEXT "1.2.1"
